@@ -1,0 +1,42 @@
+rules_version = '2';
+// CareerPivot Firestore rules. Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // Admins: the owner account (verified email) or users whose role was set to 'admin'
+    // by an existing admin / in the Firebase console. Users can never grant themselves the role.
+    function isAdmin() {
+      return signedIn() && (
+        (request.auth.token.email_verified == true
+          && request.auth.token.email == 'reyhansingh01@gmail.com')
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin')
+      );
+    }
+
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && (isAdmin() || (request.resource.data.get('role', 'user') == 'user'
+                          && request.resource.data.get('userPlan', 'starter') == 'starter'));
+
+      // Owners may update their own usage/plan fields but never their role.
+      // NOTE: userPlan is still writable by the owner because the current Pro
+      // upgrade happens in the browser. Once payments are verified on a server,
+      // remove 'userPlan' from this list so only the server/admin can set it.
+      allow update: if (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['userPlan', 'analysesUsed', 'displayName'])
+          && request.resource.data.get('userPlan', 'starter') in ['starter', 'pro'])
+        || isAdmin();
+
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
