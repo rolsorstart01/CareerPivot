@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBkWZi9yyEQQ4DZyHxpoN7zH2qflQra6V4",
@@ -329,3 +329,52 @@ if (document.readyState === 'loading') {
 } else {
     initAuthUI();
 }
+
+
+// ============================================
+// Data export & account deletion (Settings > Your Data & Privacy)
+// ============================================
+const LOCAL_KEYS = ['userPlan', 'analysesUsed'];
+
+window.exportMyData = async function () {
+    const user = auth.currentUser;
+    const data = { exportedAt: new Date().toISOString(), localBrowserData: {} };
+    LOCAL_KEYS.forEach(k => { data.localBrowserData[k] = localStorage.getItem(k); });
+    try {
+        if (user) {
+            data.account = { uid: user.uid, email: user.email, displayName: user.displayName || null };
+            const snap = await getDoc(doc(db, "users", user.uid));
+            data.profile = snap.exists() ? snap.data() : null;
+        }
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `careerpivot-data-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (err) {
+        alert("Export failed: " + err.message);
+    }
+};
+
+window.deleteMyAccount = async function () {
+    const user = auth.currentUser;
+    if (!user) return alert("Please sign in first.");
+    const typed = prompt('This permanently deletes your CareerPivot account and saved data. Type DELETE to confirm.');
+    if (typed !== 'DELETE') return;
+    try {
+        await deleteDoc(doc(db, "users", user.uid));
+        await deleteUser(user);
+        LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
+        alert("Your account has been deleted.");
+        location.reload();
+    } catch (err) {
+        if (err && err.code === 'auth/requires-recent-login') {
+            alert("For your security, please log out, log in again and then repeat the deletion.");
+        } else {
+            alert("Deletion failed: " + err.message);
+        }
+    }
+};
