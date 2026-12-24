@@ -52,12 +52,14 @@ async function fetchUsers() {
             totalUsers++;
             if (user.userPlan === 'pro') proUsers++;
 
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const plan = user.userPlan === 'pro' ? 'pro' : 'starter';
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${user.email}</td>
-                <td><span class="plan-badge-mini ${user.userPlan || 'starter'}">${(user.userPlan || 'starter').toUpperCase()}</span></td>
+                <td>${esc(user.email)}</td>
+                <td><span class="plan-badge-mini ${plan}">${plan.toUpperCase()}</span></td>
                 <td>
-                    <button class="btn-toggle-plan" onclick="toggleUserPlan('${uid}', '${user.userPlan || 'starter'}')">
+                    <button class="btn-toggle-plan" onclick="toggleUserPlan('${esc(uid)}', '${plan}')">
                         Switch to ${user.userPlan === 'pro' ? 'Starter' : 'Pro'}
                     </button>
                 </td>

@@ -4,6 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Security: GitHub Pages cannot send HTTP headers, so these are set with meta tags.
+         HSTS, X-Frame-Options/frame-ancestors and X-Content-Type-Options need a host that supports headers. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://careerpivot-5938c.firebaseapp.com https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>CareerPivot | Your Personalized Escape Plan</title>
     <meta name="description" content="CareerPivot creates personalized career transition roadmaps.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -374,6 +378,15 @@
                             <input type="text" id="editDisplayName" placeholder="Enter name">
                             <button class="btn-text" id="saveDisplayName">Save</button>
                         </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Your Data &amp; Privacy</h3>
+                    <p class="footer-note">Download a copy of your data, or permanently delete your account.</p>
+                    <div class="plan-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="window.exportMyData()">Download my data</button>
+                        <button class="btn btn-secondary btn-sm" style="color: var(--danger);" onclick="window.deleteMyAccount()">Delete my account</button>
                     </div>
                 </div>
             </div>

@@ -36,6 +36,19 @@ const state = window.state;
 const elements = {};
 
 // Initialize App
+// Escape free-text answers before they are echoed into the dashboard HTML.
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+function cleanText(value, max = 500) {
+    return escapeHtml(String(value ?? '').slice(0, max));
+}
+
 function init() {
     state.ai = new CareerAI();
     cacheElements();
@@ -115,15 +128,15 @@ function collectStepData() {
     const d = state.userData;
     switch (state.currentStep) {
         case 1:
-            d.currentTitle = document.getElementById('current-title')?.value || '';
+            d.currentTitle = cleanText(document.getElementById('current-title')?.value || '', 120);
             d.yearsExp = parseInt(document.getElementById('years-exp')?.value) || 0;
-            d.industry = document.getElementById('industry')?.value || '';
-            d.location = document.getElementById('current-location')?.value || '';
+            d.industry = cleanText(document.getElementById('industry')?.value || '', 120);
+            d.location = cleanText(document.getElementById('current-location')?.value || '', 120);
             d.skills = [
                 document.getElementById('skill-1')?.value,
                 document.getElementById('skill-2')?.value,
                 document.getElementById('skill-3')?.value
-            ].filter(Boolean);
+            ].filter(Boolean).map(v => cleanText(v, 80));
             break;
         case 2:
             d.monthlySalary = parseInt(document.getElementById('monthly-salary')?.value) || 0;
@@ -132,14 +145,14 @@ function collectStepData() {
             d.emis = parseInt(document.getElementById('emis')?.value) || 0;
             break;
         case 3:
-            d.dreamRole = document.getElementById('dream-role')?.value || '';
-            d.pivotReason = document.getElementById('pivot-reason')?.value || '';
+            d.dreamRole = cleanText(document.getElementById('dream-role')?.value || '', 120);
+            d.pivotReason = cleanText(document.getElementById('pivot-reason')?.value || '', 1000);
             d.riskTolerance = parseInt(document.getElementById('risk-tolerance')?.value) || 3;
             d.upskillHours = parseInt(document.getElementById('upskill-hours')?.value) || 10;
             break;
         case 4:
-            d.constraints = Array.from(document.querySelectorAll('.constraint-option input:checked')).map(i => i.value);
-            d.additionalNotes = document.getElementById('additional-notes')?.value || '';
+            d.constraints = Array.from(document.querySelectorAll('.constraint-option input:checked')).map(i => cleanText(i.value, 120));
+            d.additionalNotes = cleanText(document.getElementById('additional-notes')?.value || '', 2000);
             break;
     }
 }
@@ -337,6 +350,7 @@ function renderDashboardHeader(analysis) {
             <div class="dashboard-title-area">
                 <h1>🎯 Your AI-Powered Escape Plan</h1>
                 <p class="dashboard-subtitle">Personalized roadmap from <strong>${state.userData.currentTitle || 'Current Role'}</strong> to <strong>${state.userData.dreamRole || 'Dream Role'}</strong></p>
+                <p class="ai-disclosure" style="font-size:0.8rem;opacity:0.75;margin-top:6px;">AI notice: this plan is generated automatically by CareerPivot's built-in engine in your browser (no external AI service). Salary figures, scores and timelines are estimates, not professional career or financial advice.</p>
             </div>
             <button class="btn btn-outline" id="restart-btn">Start Over</button>
         </div >
