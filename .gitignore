@@ -1,6 +1,12 @@
 .DS_Store
 node_modules/
 dist/
-.env
 .vscode/
 *.log
+
+# Environment files and keys (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*service-account*.json
