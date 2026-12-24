@@ -1582,36 +1582,11 @@ document.getElementById('saveDisplayName')?.addEventListener('click', async () =
     }
 });
 
+// Pro purchases are paused: the upgrade was granted in the browser without
+// checking the payment on a server. Turn this back on once the server-side
+// verification in the security pull request is live.
 function handleUpgrade() {
-    const options = {
-        "key": "rzp_live_RuaMsQ3mGUXGtH",
-        "amount": 500 * 100, // ₹500 in paise
-        "currency": "INR",
-        "name": "CareerPivot Pro",
-        "description": "Unlock Unlimited AI Career Analyses",
-        "image": "logo.png",
-        "handler": function (response) {
-            state.userPlan = 'pro';
-            localStorage.setItem('userPlan', 'pro');
-            if (window.saveUserDataToCloud) window.saveUserDataToCloud();
-            alert("Upgrade Successful! You now have unlimited access to CareerPivot Pro. Enjoy!");
-            if (document.getElementById('settingsModal').classList.contains('active')) {
-                window.showSettings(); // Refresh settings UI
-            }
-            if (document.body.classList.contains('dashboard-active') && state.analysis) {
-                renderDashboard(state.analysis);
-            }
-        },
-        "prefill": {
-            "name": "",
-            "email": ""
-        },
-        "theme": {
-            "color": "#f59e0b"
-        }
-    };
-    const rzp = new Razorpay(options);
-    rzp.open();
+    alert("CareerPivot Pro isn't available to buy yet. It's coming soon.");
 }
 
 function handleCustomDonation() {
